@@ -1,0 +1,821 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Co-Founders' Council: Project Architecture & Compromise (Grade 10 STEM)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #060a13;
+      color: #f8fafc;
+      background-image:
+        linear-gradient(to right, rgba(30, 41, 59, 0.35) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(30, 41, 59, 0.35) 1px, transparent 1px);
+      background-size: 32px 32px;
+    }
+    .font-mono-code {
+      font-family: 'JetBrains Mono', monospace;
+    }
+    .blueprint-card {
+      background-color: #0f172a;
+      background-image:
+        linear-gradient(to right, rgba(30, 41, 59, 0.55) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(30, 41, 59, 0.55) 1px, transparent 1px);
+      background-size: 28px 28px;
+    }
+    /* Custom subtle scrollbar */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #060a13; }
+    ::-webkit-scrollbar-thumb { background: #1e293b; border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: #334155; }
+  </style>
+</head>
+<body class="min-h-screen pb-20 px-4 sm:px-6 lg:px-8 pt-6">
+
+  <!-- Sticky / Top Header -->
+  <header class="max-w-7xl mx-auto mb-6 bg-slate-900/95 backdrop-blur-md border border-sky-500/30 rounded-2xl p-4 sm:p-6 shadow-2xl">
+    <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+      <div>
+        <div class="flex flex-wrap items-center gap-2 mb-1.5">
+          <span class="px-2.5 py-0.5 rounded-md bg-sky-500/20 border border-sky-400/40 text-sky-300 font-mono-code text-xs font-bold">GRADE 10 • STEM</span>
+          <span class="px-2.5 py-0.5 rounded-md bg-amber-500/15 border border-amber-400/30 text-amber-300 font-mono-code text-xs font-semibold">SPEAKING &amp; NEGOTIATION</span>
+        </div>
+        <h1 class="text-xl sm:text-2xl font-extrabold text-slate-50 tracking-tight">
+          ∑ Co-Founders' Council: Project Architecture &amp; Compromise
+        </h1>
+        <p class="text-xs sm:text-sm text-slate-400 mt-1">
+          Negotiate a joint STEM project with a stubborn co-founder. Click phrases in the bank below to track what you've used!
+        </p>
+      </div>
+
+      <!-- Progress & Controls -->
+      <div class="flex flex-wrap items-center gap-3 shrink-0">
+        <div class="px-3.5 py-2 rounded-xl bg-slate-950/90 border border-slate-700/80 flex items-center gap-2.5">
+          <span class="text-xs font-mono-code text-slate-400">PHRASES USED:</span>
+          <span id="phraseCounter" class="text-sm font-mono-code font-bold text-emerald-400">0 / 14</span>
+        </div>
+        <button onclick="resetAllProgress()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 text-xs sm:text-sm font-semibold transition cursor-pointer">
+          Reset All
+        </button>
+      </div>
+    </div>
+
+    <!-- Navigation Tabs -->
+    <nav class="mt-5 pt-4 border-t border-slate-800 flex flex-wrap gap-2" aria-label="Lesson Sections">
+      <button onclick="switchTab('all')" id="tab-all" class="tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition cursor-pointer bg-sky-500/20 border border-sky-400 text-sky-300">
+        All Sections
+      </button>
+      <button onclick="switchTab('step1')" id="tab-step1" class="tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition cursor-pointer bg-slate-800/80 border border-slate-700 text-slate-300 hover:border-slate-500">
+        Step 1: Preference Filter
+      </button>
+      <button onclick="switchTab('step2')" id="tab-step2" class="tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition cursor-pointer bg-slate-800/80 border border-slate-700 text-slate-300 hover:border-slate-500">
+        Step 2: Three Dilemmas
+      </button>
+      <button onclick="switchTab('step3')" id="tab-step3" class="tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition cursor-pointer bg-slate-800/80 border border-slate-700 text-slate-300 hover:border-slate-500">
+        Step 3: Critic Mode
+      </button>
+      <button onclick="switchTab('glossary')" id="tab-glossary" class="tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition cursor-pointer bg-amber-500/15 border border-amber-400/40 text-amber-300 hover:bg-amber-500/25 ml-auto">
+        📖 Teacher's Glossary (Словарь)
+      </button>
+    </nav>
+  </header>
+
+  <main class="max-w-7xl mx-auto space-y-8">
+
+    <!-- TARGET PHRASE BANK (Always visible unless Glossary-only tab is selected) -->
+    <section id="section-bank" class="blueprint-card rounded-2xl border-2 border-sky-400/40 p-5 sm:p-6 shadow-2xl">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4 pb-3 border-b border-dashed border-slate-700">
+        <div>
+          <h2 class="text-base sm:text-lg font-bold text-slate-100 flex items-center gap-2">
+            <span class="text-sky-400 font-mono-code">[ƒ(x)]</span> Interactive Target Phrase Bank
+          </h2>
+          <p class="text-xs text-slate-400 mt-0.5">Click any phrase chip once the student uses it accurately in speech to mark it <span class="text-emerald-400 font-semibold">Used ✓</span>.</p>
+        </div>
+        <span class="text-[11px] font-mono-code text-slate-500 uppercase">Click chips to toggle</span>
+      </div>
+
+      <div id="phraseBankGrid" class="grid grid-cols-1 md:grid-cols-3 gap-5"></div>
+    </section>
+
+    <!-- STEP 1: PREFERENCE FILTER (WARM-UP) -->
+    <section id="section-step1" class="space-y-4">
+      <div class="flex items-center justify-between">
+        <div>
+          <span class="text-xs font-mono-code text-sky-400 font-bold uppercase tracking-wider">Step 01 // Warm-up</span>
+          <h2 class="text-lg sm:text-xl font-bold text-slate-100">Preference Filter: Profile Your Working Style</h2>
+        </div>
+      </div>
+
+      <div id="step1Grid" class="grid grid-cols-1 md:grid-cols-2 gap-5"></div>
+    </section>
+
+    <!-- STEP 2: THREE PROJECT DILEMMAS -->
+    <section id="section-step2" class="space-y-4">
+      <div>
+        <span class="text-xs font-mono-code text-violet-400 font-bold uppercase tracking-wider">Step 02 // Discussing Options &amp; Compromising</span>
+        <h2 class="text-lg sm:text-xl font-bold text-slate-100">Three Architecture Dilemmas</h2>
+        <p class="text-xs sm:text-sm text-slate-400 mt-0.5">Choose Option A or Option B to unlock tailored sentence frames for comparison and compromise.</p>
+      </div>
+
+      <div id="step2Grid" class="grid grid-cols-1 lg:grid-cols-3 gap-5"></div>
+    </section>
+
+    <!-- STEP 3: CRITIC MODE (ROLEPLAY) -->
+    <section id="section-step3" class="space-y-4">
+      <div>
+        <span class="text-xs font-mono-code text-rose-400 font-bold uppercase tracking-wider">Step 03 // Live Roleplay Challenge</span>
+        <h2 class="text-lg sm:text-xl font-bold text-slate-100">Critic Mode: Handle Your Stubborn Co-Founder</h2>
+        <p class="text-xs sm:text-sm text-slate-400 mt-0.5">Respond to each provocative pitch using <span class="text-amber-300 font-semibold">at least two target expressions</span> in a single turn.</p>
+      </div>
+
+      <div id="step3Grid" class="grid grid-cols-1 md:grid-cols-3 gap-5"></div>
+    </section>
+
+    <!-- TEACHER'S GLOSSARY -->
+    <section id="section-glossary" class="blueprint-card rounded-2xl border-2 border-amber-400/40 p-5 sm:p-6 shadow-2xl">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-5 pb-4 border-b border-dashed border-slate-700">
+        <div>
+          <span class="text-xs font-mono-code text-amber-400 font-bold uppercase tracking-wider">Reference // Словарь для учителя</span>
+          <h2 class="text-lg sm:text-xl font-bold text-slate-100 mt-0.5">Glossary of STEM Terms, Idioms &amp; Grammar Traps</h2>
+          <p class="text-xs sm:text-sm text-slate-400 mt-0.5">Перевод, контекст употребления и грамматические подсказки по всем сложным словам из заданий.</p>
+        </div>
+
+        <!-- Search Filter -->
+        <div class="relative w-full md:w-72">
+          <input
+            type="text"
+            id="glossarySearch"
+            oninput="renderGlossary()"
+            placeholder="Поиск слова или перевода..."
+            class="w-full pl-9 pr-3 py-2 rounded-xl bg-slate-950 border border-slate-700 focus:border-amber-400 focus:outline-none text-sm text-slate-100 placeholder-slate-500"
+          />
+          <svg class="w-4 h-4 text-slate-500 absolute left-3 top-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+          </svg>
+        </div>
+      </div>
+
+      <div id="glossaryGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+    </section>
+
+  </main>
+
+  <script>
+    // 1. Target Phrase Bank Data
+    const PHRASE_GROUPS = [
+      {
+        category: 'Expressing Likes & Dislikes',
+        accent: 'sky',
+        border: 'border-sky-500/30',
+        titleColor: 'text-sky-400',
+        phrases: [
+          "I'm really into...",
+          "I'm passionate about...",
+          "I'm (not) keen on...",
+          "I'm (not) a big fan of...",
+          "I can't stand...",
+          "It's not my cup of tea",
+          "What I love about ... is ...",
+          "The thing I love/like about ... is ..."
+        ]
+      },
+      {
+        category: 'Discussing Options',
+        accent: 'violet',
+        border: 'border-violet-500/30',
+        titleColor: 'text-violet-400',
+        phrases: [
+          "I'd prefer (to do that) because...",
+          "I'd rather (do that) because...",
+          "I'd much rather...",
+          "Given the choice, I'd..."
+        ]
+      },
+      {
+        category: 'Compromising',
+        accent: 'emerald',
+        border: 'border-emerald-500/30',
+        titleColor: 'text-emerald-400',
+        phrases: [
+          "I'd be happy to ..., but ...",
+          "How about if we ..., then we can ...?"
+        ]
+      }
+    ];
+
+    // 2. Step 1 Data (Warm-up)
+    const STEP1_PROMPTS = [
+      {
+        id: 'w1',
+        num: '01',
+        accent: '#38bdf8',
+        badge: 'bg-sky-500/20 border-sky-400 text-sky-300',
+        prompt: 'Something <span class="text-sky-400 font-semibold">I\'m really into / passionate about</span> in STEM or everyday life is...',
+        tip: 'Encourage follow-up: Why did it hook you? Use "-ing" or a noun phrase after "into / about".'
+      },
+      {
+        id: 'w2',
+        num: '02',
+        accent: '#a78bfa',
+        badge: 'bg-violet-500/20 border-violet-400 text-violet-300',
+        prompt: 'Something <span class="text-violet-400 font-semibold">I\'m not particularly keen on / not a big fan of</span> (like group brainstorming, 3D modeling, or public speaking) is...',
+        tip: 'Note the softening tone: "not particularly keen on" sounds natural and diplomatic in teamwork.'
+      },
+      {
+        id: 'w3',
+        num: '03',
+        accent: '#f43f5e',
+        badge: 'bg-rose-500/20 border-rose-400 text-rose-300',
+        prompt: 'Something <span class="text-rose-400 font-semibold">I can\'t stand / that\'s really not my cup of tea</span> during work or study is...',
+        tip: 'Grammar check: "can\'t stand + V-ing" (e.g., "I can\'t stand debugging messy code").'
+      },
+      {
+        id: 'w4',
+        num: '04',
+        accent: '#34d399',
+        badge: 'bg-emerald-500/20 border-emerald-400 text-emerald-300',
+        prompt: '<span class="text-emerald-400 font-semibold">The thing I love about</span> solving tricky problems / coding / experiments <span class="text-emerald-400 font-semibold">is</span>...',
+        tip: 'Cleft structure ("The thing I love about X is...") adds emphasis and sounds very fluent.'
+      }
+    ];
+
+    // 3. Step 2 Data (Three Dilemmas)
+    const DILEMMAS = [
+      {
+        id: 'd1',
+        tag: 'DILEMMA 01 // FORMAT',
+        title: 'Core Engine vs. Visual Polish',
+        optA: {
+          label: 'Option A: Pure Logic',
+          desc: 'Clean, minimal physics simulator in Python'
+        },
+        optB: {
+          label: 'Option B: Interactive UI',
+          desc: 'Flashy, interactive web app with animations and sound effects'
+        },
+        framesA: {
+          compare: 'Given the choice, I\'d much rather build a minimal Python simulator because...',
+          compromise: 'How about if we nail the physics engine in Python first, then we can add a simple visual interface?'
+        },
+        framesB: {
+          compare: 'I\'d prefer to make an interactive web app because animations make the physics intuitive, whereas...',
+          compromise: 'I\'d be happy to keep the UI clean and minimal, but we definitely need interactive sliders and visuals.'
+        }
+      },
+      {
+        id: 'd2',
+        tag: 'DILEMMA 02 // WORKFLOW',
+        title: 'Deep Sprint vs. Daily Habit',
+        optA: {
+          label: 'Option A: Marathon Sprint',
+          desc: 'Whole Saturday 4-hour deep-dive sprint'
+        },
+        optB: {
+          label: 'Option B: Steady Cadence',
+          desc: '45 minutes every evening over a week'
+        },
+        framesA: {
+          compare: 'I\'d rather do a 4-hour deep-dive sprint on Saturday because context switching isn\'t my cup of tea...',
+          compromise: 'I\'d be happy to check in briefly on weekdays, but I need one long uninterrupted block for heavy math.'
+        },
+        framesB: {
+          compare: 'I\'d prefer to work 45 minutes a day because I can\'t stand exhausting 4-hour marathons...',
+          compromise: 'How about if we do short daily sessions for coding, then we can meet for 90 minutes on Saturday to test everything?'
+        }
+      },
+      {
+        id: 'd3',
+        tag: 'DILEMMA 03 // PRESENTATION',
+        title: 'Technical Rigor vs. Storytelling',
+        optA: {
+          label: 'Option A: Hard Specs',
+          desc: 'Crisp technical README with formulas and benchmarks'
+        },
+        optB: {
+          label: 'Option B: Engaging Demo',
+          desc: 'Lively 5-minute demo video with jokes and real-life analogies'
+        },
+        framesA: {
+          compare: 'Given the choice, I\'d rather write a crisp technical README with formulas because...',
+          compromise: 'I\'d be happy to include a couple of real-life analogies, but the core derivations and benchmarks must stay.'
+        },
+        framesB: {
+          compare: 'I\'d much rather record a lively 5-minute demo video because dry documentation isn\'t everyone\'s cup of tea...',
+          compromise: 'How about if we keep the video punchy and fun, then we can link a full technical README for the judges?'
+        }
+      }
+    ];
+
+    // 4. Step 3 Data (Critic Mode Quotes)
+    const CRITIC_QUOTES = [
+      {
+        id: 'c1',
+        num: 'QUOTE 01',
+        speaker: 'Stubborn Co-Founder:',
+        quote: '“Let\'s scrap the math explanation completely—nobody reads formulas anyway!”',
+        hintGoal: 'Defend the math diplomatically using 2+ target phrases.',
+        sampleReply: '“Honestly, <span class="text-sky-300 font-semibold">what I love about</span> this project <span class="text-sky-300 font-semibold">is</span> the elegance of the math behind it. <span class="text-emerald-300 font-semibold">How about if we</span> keep the main screen clean, <span class="text-emerald-300 font-semibold">then we can</span> put the full derivations in a collapsible section?”'
+      },
+      {
+        id: 'c2',
+        num: 'QUOTE 02',
+        speaker: 'Stubborn Co-Founder:',
+        quote: '“I think we should spend three weeks polishing the color palette before writing a single line of logic.”',
+        hintGoal: 'Reject spending 3 weeks on design first & propose a smarter sequence.',
+        sampleReply: '“Design <span class="text-rose-300 font-semibold">isn\'t really my cup of tea</span> when there\'s no working code yet, and <span class="text-violet-300 font-semibold">I\'d much rather</span> build the core logic first. <span class="text-emerald-300 font-semibold">I\'d be happy to</span> tweak the color palette later, <span class="text-emerald-300 font-semibold">but</span> let\'s get a working prototype running this week.”'
+      },
+      {
+        id: 'c3',
+        num: 'QUOTE 03',
+        speaker: 'Stubborn Co-Founder:',
+        quote: '“Let\'s do a 6-hour non-stop session tomorrow morning and finish everything in one go.”',
+        hintGoal: 'React to the 6-hour marathon & negotiate realistic pacing.',
+        sampleReply: '“To be honest, <span class="text-rose-300 font-semibold">I can\'t stand</span> rushing complex physics problems at the last minute—<span class="text-violet-300 font-semibold">given the choice, I\'d</span> split it into two focused blocks. <span class="text-emerald-300 font-semibold">How about if we</span> do two hours tomorrow morning, <span class="text-emerald-300 font-semibold">then we can</span> debug the rest on Sunday?”'
+      }
+    ];
+
+    // 5. Teacher's Glossary Data
+    const GLOSSARY_ITEMS = [
+      {
+        term: 'full derivations',
+        pos: 'noun phrase',
+        ru: 'полные математические выводы (формул/доказательств)',
+        note: 'От глагола to derive (выводить формулу). В физмате означает пошаговое доказательство того, откуда взялась формула, а не просто готовый ответ.'
+      },
+      {
+        term: 'collapsible section',
+        pos: 'noun phrase (IT)',
+        ru: 'сворачиваемый раздел, спойлер, аккордеон',
+        note: 'Блок текста или кода в интерфейсе/документе (например, в README или Notion), который скрыт по умолчанию и раскрывается по клику.'
+      },
+      {
+        term: 'core logic',
+        pos: 'noun phrase (IT)',
+        ru: 'основная (базовая) логика программы',
+        note: 'Главные вычисления и алгоритмы приложения без визуальных украшений и интерфейса (e.g., "build the core logic first").'
+      },
+      {
+        term: 'working prototype',
+        pos: 'noun phrase',
+        ru: 'рабочий прототип',
+        note: 'Первая действующая версия программы или устройства, на которой можно проверить главную идею до финальной полировки.'
+      },
+      {
+        term: 'to tweak',
+        pos: 'verb',
+        ru: 'подкрутить, слегка подправить, донастроить',
+        note: 'Внести небольшие точечные улучшения в код, цвета или параметры (e.g., "tweak the color palette").'
+      },
+      {
+        term: 'UI / user interface',
+        pos: 'noun (IT)',
+        ru: 'пользовательский интерфейс',
+        note: 'Внешний вид программы, кнопки, слайдеры и визуальные элементы, с которыми взаимодействует пользователь.'
+      },
+      {
+        term: 'under the hood',
+        pos: 'idiom (IT/tech)',
+        ru: '«под капотом», внутренняя механика',
+        note: 'О том, как алгоритм, программа или физическая модель устроены внутри, скрыто от глаз пользователя.'
+      },
+      {
+        term: 'split-screen mode',
+        pos: 'noun phrase',
+        ru: 'режим разделённого экрана',
+        note: 'Режим, при котором экран делится на две части (например, слева симуляция, справа — формулы или код).'
+      },
+      {
+        term: 'hard stop',
+        pos: 'noun phrase',
+        ru: 'жёсткий дедлайн, строгое ограничение по времени',
+        note: 'Момент времени, когда обсуждение или сессию работы нужно обязательно закончить без задержек.'
+      },
+      {
+        term: 'context switching',
+        pos: 'noun phrase',
+        ru: 'переключение контекста (между задачами)',
+        note: 'Потеря концентрации и времени при постоянном перескакивании с одной сложной задачи на другую.'
+      },
+      {
+        term: 'co-founder',
+        pos: 'noun',
+        ru: 'сооснователь, напарник по проекту',
+        note: 'Используется в стартапах и командных проектах для равноправного партнёра.'
+      },
+      {
+        term: 'brainstorming',
+        pos: 'noun',
+        ru: 'мозговой штурм',
+        note: 'Совместная генерация идей без критики на первом этапе.'
+      },
+      {
+        term: 'tricky',
+        pos: 'adj',
+        ru: 'хитрый, каверзный, с подвохом',
+        note: 'Часто о задачах на олимпиадах: a tricky problem / tricky wording (каверзная формулировка).'
+      },
+      {
+        term: 'flashy',
+        pos: 'adj',
+        ru: 'броский, яркий, вычурный',
+        note: 'Имеет лёгкий оттенок «слишком эффектный внешне, но, возможно, поверхностный».'
+      },
+      {
+        term: 'deep-dive sprint',
+        pos: 'noun phrase',
+        ru: 'спринт с глубоким погружением',
+        note: 'IT/STEM-термин: интенсивный непрерывный отрезок работы над сложной задачей без отвлечений.'
+      },
+      {
+        term: 'crisp',
+        pos: 'adj',
+        ru: 'чёткий, лаконичный, ясный',
+        note: 'В техническом английском: хорошо структурированный, без «воды» (a crisp README).'
+      },
+      {
+        term: 'README',
+        pos: 'noun (IT)',
+        ru: 'файл с описанием проекта',
+        note: 'Главная страница технической документации репозитория: суть, формулы, запуск.'
+      },
+      {
+        term: 'benchmarks',
+        pos: 'noun (pl.)',
+        ru: 'бенчмарки, контрольные замеры',
+        note: 'Тесты скорости и производительности алгоритма/программы для сравнения с эталоном.'
+      },
+      {
+        term: 'analogies',
+        pos: 'noun (pl.)',
+        ru: 'аналогии, наглядные сравнения',
+        note: 'Объяснение сложных физических явлений через привычные бытовые примеры.'
+      },
+      {
+        term: 'to scrap (an idea)',
+        pos: 'verb',
+        ru: 'отбросить, выкинуть, отказаться от',
+        note: 'Разговорный, но очень частый глагол при обсуждении планов: "Let\'s scrap that feature".'
+      },
+      {
+        term: 'to polish',
+        pos: 'verb',
+        ru: 'отшлифовать, довести до блеска/идеала',
+        note: 'Доводить интерфейс, палитру, текст или решение до идеала перед сдачей.'
+      },
+      {
+        term: 'color palette',
+        pos: 'noun',
+        ru: 'цветовая палитра',
+        note: 'Набор сочетающихся цветов, выбранных для дизайна приложения или презентации.'
+      },
+      {
+        term: 'in one go',
+        pos: 'idiom',
+        ru: 'за один присест, разом',
+        note: 'Сделать всё целиком за одну попытку/сессию без перерывов.'
+      },
+      {
+        term: 'not my cup of tea',
+        pos: 'idiom',
+        ru: 'не моё, не в моём вкусе',
+        note: 'Вежливый и естественный способ сказать, что занятие вам не близко.'
+      },
+      {
+        term: "can't stand",
+        pos: 'verb phrase',
+        ru: 'терпеть не могу',
+        note: 'Грамматика: требует после себя герундий (V-ing) или существительное (I can\'t stand waiting).'
+      },
+      {
+        term: 'Given the choice',
+        pos: 'phrase',
+        ru: 'будь у меня выбор / если выбирать',
+        note: 'Вводная конструкция перед условным наклонением: "Given the choice, I\'d..."'
+      },
+      {
+        term: "I'd rather vs. I'd prefer",
+        pos: 'grammar',
+        ru: 'я бы предпочёл / лучше бы я...',
+        note: 'Ловушка: I\'d rather + глагол БЕЗ to (I\'d rather code), но I\'d prefer + TO + глагол (I\'d prefer to code).'
+      }
+    ];
+
+    // Interactive State
+    const appState = {
+      usedPhrases: new Set(),
+      selectedDilemmas: {}, // { d1: 'A' | 'B' }
+      revealedHints: new Set(),
+      revealedWarmupTips: new Set(),
+      warmupNotes: {},
+      activeTab: 'all'
+    };
+
+    const TOTAL_PHRASES = PHRASE_GROUPS.reduce((acc, g) => acc + g.phrases.length, 0);
+
+    // Render Target Phrase Bank
+    function renderPhraseBank() {
+      const grid = document.getElementById('phraseBankGrid');
+      grid.innerHTML = PHRASE_GROUPS.map(group => {
+        const chipsHtml = group.phrases.map(phrase => {
+          const isUsed = appState.usedPhrases.has(phrase);
+          const chipStyle = isUsed
+            ? 'bg-emerald-500/20 border-emerald-400 text-emerald-200 shadow-sm shadow-emerald-500/10'
+            : 'bg-slate-950/80 border-slate-700/90 text-slate-200 hover:border-sky-400/60 hover:bg-slate-900';
+          return `
+            <button
+              onclick="togglePhrase('${phrase.replace(/'/g, "\\'")}')"
+              class="w-full text-left px-3 py-2 rounded-xl border text-xs sm:text-sm font-medium transition-all flex items-center justify-between gap-2 cursor-pointer ${chipStyle}"
+            >
+              <span class="${isUsed ? 'line-through decoration-emerald-400/60' : ''}">${phrase}</span>
+              <span class="font-mono-code text-[11px] font-bold shrink-0 ${isUsed ? 'text-emerald-400' : 'text-slate-600'}">
+                ${isUsed ? 'USED ✓' : '+'}
+              </span>
+            </button>
+          `;
+        }).join('');
+
+        return `
+          <div class="rounded-xl bg-slate-950/60 border ${group.border} p-4 flex flex-col gap-2.5">
+            <h3 class="text-xs font-mono-code font-bold uppercase tracking-wider ${group.titleColor}">${group.category}</h3>
+            <div class="space-y-2">${chipsHtml}</div>
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('phraseCounter').textContent = `${appState.usedPhrases.size} / ${TOTAL_PHRASES}`;
+    }
+
+    function togglePhrase(phrase) {
+      if (appState.usedPhrases.has(phrase)) {
+        appState.usedPhrases.delete(phrase);
+      } else {
+        appState.usedPhrases.add(phrase);
+      }
+      renderPhraseBank();
+    }
+
+    // Render Step 1: Warm-up Cards
+    function renderStep1() {
+      const grid = document.getElementById('step1Grid');
+      grid.innerHTML = STEP1_PROMPTS.map(item => {
+        const showTip = appState.revealedWarmupTips.has(item.id);
+        const noteVal = appState.warmupNotes[item.id] || '';
+        return `
+          <article class="blueprint-card rounded-2xl border border-slate-700/90 p-5 shadow-xl flex flex-col justify-between gap-4">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-3">
+                <span class="px-2.5 py-0.5 rounded-lg border font-mono-code text-xs font-bold ${item.badge}">#${item.num}</span>
+                <button
+                  onclick="toggleWarmupTip('${item.id}')"
+                  class="text-xs font-mono-code px-2.5 py-1 rounded-lg bg-slate-800/90 hover:bg-slate-700 border border-slate-600 text-slate-300 cursor-pointer transition"
+                >
+                  ${showTip ? 'Hide Tip' : '💡 Grammar / Speaking Tip'}
+                </button>
+              </div>
+              <p class="text-sm sm:text-base text-slate-100 leading-relaxed">${item.prompt}</p>
+              ${showTip ? `
+                <div class="mt-3 p-3 rounded-xl bg-slate-950/90 border border-dashed border-sky-400/40 text-xs text-sky-200">
+                  ${item.tip}
+                </div>
+              ` : ''}
+            </div>
+
+            <div>
+              <input
+                type="text"
+                value="${noteVal.replace(/"/g, '&quot;')}"
+                oninput="saveWarmupNote('${item.id}', this.value)"
+                placeholder="Optional: jot down keywords for your answer..."
+                class="w-full px-3 py-2 rounded-xl bg-slate-950/90 border border-slate-800 focus:border-sky-400 focus:outline-none text-xs sm:text-sm text-slate-200 placeholder-slate-600"
+              />
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    function toggleWarmupTip(id) {
+      if (appState.revealedWarmupTips.has(id)) {
+        appState.revealedWarmupTips.delete(id);
+      } else {
+        appState.revealedWarmupTips.add(id);
+      }
+      renderStep1();
+    }
+
+    function saveWarmupNote(id, value) {
+      appState.warmupNotes[id] = value;
+    }
+
+    // Render Step 2: Three Project Dilemmas
+    function renderStep2() {
+      const grid = document.getElementById('step2Grid');
+      grid.innerHTML = DILEMMAS.map(d => {
+        const picked = appState.selectedDilemmas[d.id]; // 'A' or 'B'
+        const activeFrames = picked === 'A' ? d.framesA : picked === 'B' ? d.framesB : null;
+
+        return `
+          <article class="blueprint-card rounded-2xl border-2 ${picked ? 'border-violet-400/60' : 'border-slate-700/90'} p-5 shadow-xl flex flex-col justify-between gap-4 transition-all">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-2">
+                <span class="text-[11px] font-mono-code font-bold text-violet-400">${d.tag}</span>
+                ${picked ? `<span class="text-[11px] font-mono-code text-emerald-400">OPTION ${picked} CHOSEN</span>` : ''}
+              </div>
+              <h3 class="text-base sm:text-lg font-bold text-slate-50 mb-3">${d.title}</h3>
+
+              <!-- Option Buttons -->
+              <div class="space-y-2.5">
+                <button
+                  onclick="pickDilemma('${d.id}', 'A')"
+                  class="w-full text-left p-3 rounded-xl border transition-all cursor-pointer ${picked === 'A' ? 'bg-violet-500/20 border-violet-400 text-slate-50' : 'bg-slate-950/80 border-slate-800 hover:border-slate-600 text-slate-300'}"
+                >
+                  <div class="text-xs font-mono-code font-bold ${picked === 'A' ? 'text-violet-300' : 'text-slate-400'}">${d.optA.label}</div>
+                  <div class="text-xs sm:text-sm mt-0.5">${d.optA.desc}</div>
+                </button>
+
+                <div class="text-center font-mono-code text-[11px] text-slate-500 font-bold">VS</div>
+
+                <button
+                  onclick="pickDilemma('${d.id}', 'B')"
+                  class="w-full text-left p-3 rounded-xl border transition-all cursor-pointer ${picked === 'B' ? 'bg-violet-500/20 border-violet-400 text-slate-50' : 'bg-slate-950/80 border-slate-800 hover:border-slate-600 text-slate-300'}"
+                >
+                  <div class="text-xs font-mono-code font-bold ${picked === 'B' ? 'text-violet-300' : 'text-slate-400'}">${d.optB.label}</div>
+                  <div class="text-xs sm:text-sm mt-0.5">${d.optB.desc}</div>
+                </button>
+              </div>
+            </div>
+
+            <!-- Revealed Sentence Starters -->
+            ${activeFrames ? `
+              <div class="mt-2 pt-3 border-t border-dashed border-slate-700 space-y-2.5 text-xs">
+                <div class="p-2.5 rounded-xl bg-slate-950/90 border border-violet-400/30">
+                  <span class="font-mono-code font-bold text-violet-300 block mb-1">1. COMPARE OPTIONS:</span>
+                  <span class="text-slate-200 leading-relaxed">${activeFrames.compare}</span>
+                </div>
+                <div class="p-2.5 rounded-xl bg-slate-950/90 border border-emerald-400/30">
+                  <span class="font-mono-code font-bold text-emerald-300 block mb-1">2. PROPOSE COMPROMISE:</span>
+                  <span class="text-slate-200 leading-relaxed">${activeFrames.compromise}</span>
+                </div>
+              </div>
+            ` : `
+              <div class="pt-3 border-t border-slate-800/80 text-center text-xs font-mono-code text-slate-500">
+                ↑ Click Option A or B to unlock sentence starters
+              </div>
+            `}
+          </article>
+        `;
+      }).join('');
+    }
+
+    function pickDilemma(dilemmaId, choice) {
+      appState.selectedDilemmas[dilemmaId] = appState.selectedDilemmas[dilemmaId] === choice ? null : choice;
+      renderStep2();
+    }
+
+    // Render Step 3: Critic Mode
+    function renderStep3() {
+      const grid = document.getElementById('step3Grid');
+      grid.innerHTML = CRITIC_QUOTES.map(c => {
+        const isOpen = appState.revealedHints.has(c.id);
+        return `
+          <article class="blueprint-card rounded-2xl border border-rose-500/40 p-5 shadow-xl flex flex-col justify-between gap-4">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-2.5">
+                <span class="px-2.5 py-0.5 rounded-md bg-rose-500/20 border border-rose-400/40 text-rose-300 font-mono-code text-xs font-bold">${c.num}</span>
+                <span class="text-[11px] font-mono-code text-amber-400 font-semibold">MIN 2 PHRASES</span>
+              </div>
+              <div class="text-xs font-mono-code text-slate-400 mb-1">${c.speaker}</div>
+              <blockquote class="text-sm sm:text-base font-semibold text-slate-100 italic bg-slate-950/80 border-l-4 border-rose-400 p-3.5 rounded-r-xl leading-relaxed">
+                ${c.quote}
+              </blockquote>
+            </div>
+
+            <div class="space-y-2.5">
+              <button
+                onclick="toggleCriticHint('${c.id}')"
+                class="w-full py-2 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-mono-code font-semibold text-amber-300 transition cursor-pointer"
+              >
+                ${isOpen ? 'Hide Model Counter-Argument' : 'Reveal Sample Counter-Argument (2+ Phrases)'}
+              </button>
+
+              ${isOpen ? `
+                <div class="p-3 rounded-xl bg-slate-950/95 border border-dashed border-amber-400/40 text-xs space-y-1.5">
+                  <div class="text-amber-300 font-semibold">${c.hintGoal}</div>
+                  <p class="text-slate-200 leading-relaxed">${c.sampleReply}</p>
+                </div>
+              ` : ''}
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    function toggleCriticHint(id) {
+      if (appState.revealedHints.has(id)) {
+        appState.revealedHints.delete(id);
+      } else {
+        appState.revealedHints.add(id);
+      }
+      renderStep3();
+    }
+
+    // Render Teacher's Glossary
+    function renderGlossary() {
+      const query = (document.getElementById('glossarySearch')?.value || '').trim().toLowerCase();
+      const filtered = GLOSSARY_ITEMS.filter(item =>
+        item.term.toLowerCase().includes(query) ||
+        item.ru.toLowerCase().includes(query) ||
+        item.note.toLowerCase().includes(query)
+      );
+
+      const grid = document.getElementById('glossaryGrid');
+      if (filtered.length === 0) {
+        grid.innerHTML = `<div class="col-span-full text-center py-8 text-sm text-slate-400">Ничего не найдено по запросу «${query}».</div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(item => `
+        <div class="rounded-xl bg-slate-950/85 border border-slate-800 hover:border-amber-400/40 p-4 transition flex flex-col justify-between gap-2">
+          <div>
+            <div class="flex items-baseline justify-between gap-2">
+              <span class="font-mono-code font-bold text-sm sm:text-base text-amber-300">${item.term}</span>
+              <span class="text-[11px] font-mono-code text-slate-500 px-2 py-0.5 rounded bg-slate-900 border border-slate-800">${item.pos}</span>
+            </div>
+            <div class="text-sm font-semibold text-slate-100 mt-1">${item.ru}</div>
+          </div>
+          <p class="text-xs text-slate-400 leading-relaxed border-t border-slate-800/80 pt-2">${item.note}</p>
+        </div>
+      `).join('');
+    }
+
+    // Switch Tabs
+    function switchTab(tab) {
+      appState.activeTab = tab;
+
+      // Update button styles
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.className = 'tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition cursor-pointer bg-slate-800/80 border border-slate-700 text-slate-300 hover:border-slate-500';
+      });
+      const activeBtn = document.getElementById(`tab-${tab}`);
+      if (activeBtn) {
+        activeBtn.className = tab === 'glossary'
+          ? 'tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition cursor-pointer bg-amber-500/25 border border-amber-400 text-amber-200 ml-auto'
+          : 'tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition cursor-pointer bg-sky-500/20 border border-sky-400 text-sky-300';
+      }
+      if (tab !== 'glossary') {
+        const glossBtn = document.getElementById('tab-glossary');
+        glossBtn.classList.add('ml-auto', 'border-amber-400/40', 'text-amber-300');
+      }
+
+      // Show/Hide sections
+      const secBank = document.getElementById('section-bank');
+      const sec1 = document.getElementById('section-step1');
+      const sec2 = document.getElementById('section-step2');
+      const sec3 = document.getElementById('section-step3');
+      const secGloss = document.getElementById('section-glossary');
+
+      if (tab === 'all') {
+        [secBank, sec1, sec2, sec3, secGloss].forEach(el => el.classList.remove('hidden'));
+      } else if (tab === 'step1') {
+        secBank.classList.remove('hidden');
+        sec1.classList.remove('hidden');
+        [sec2, sec3, secGloss].forEach(el => el.classList.add('hidden'));
+      } else if (tab === 'step2') {
+        secBank.classList.remove('hidden');
+        sec2.classList.remove('hidden');
+        [sec1, sec3, secGloss].forEach(el => el.classList.add('hidden'));
+      } else if (tab === 'step3') {
+        secBank.classList.remove('hidden');
+        sec3.classList.remove('hidden');
+        [sec1, sec2, secGloss].forEach(el => el.classList.add('hidden'));
+      } else if (tab === 'glossary') {
+        secGloss.classList.remove('hidden');
+        [secBank, sec1, sec2, sec3].forEach(el => el.classList.add('hidden'));
+      }
+    }
+
+    // Reset all interactive progress
+    function resetAllProgress() {
+      appState.usedPhrases.clear();
+      appState.selectedDilemmas = {};
+      appState.revealedHints.clear();
+      appState.revealedWarmupTips.clear();
+      appState.warmupNotes = {};
+      renderPhraseBank();
+      renderStep1();
+      renderStep2();
+      renderStep3();
+    }
+
+    // Initial render
+    renderPhraseBank();
+    renderStep1();
+    renderStep2();
+    renderStep3();
+    renderGlossary();
+  </script>
+</body>
+</html>
